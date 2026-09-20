@@ -83,5 +83,5 @@ addopts = [
     "--strict-markers",
     "--strict-config",
     "--cov=aareguru_mcp",
-    "--cov-fail-under=70",
+    "--cov-fail-under=85",
 ]
