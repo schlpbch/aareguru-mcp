@@ -70,6 +70,29 @@ require caution, and rates above 300 m³/s are dangerous.
 
 Swiss German phrases in the API responses add local flavor - feel free to explain them
 to users (e.g., "geil aber chli chalt" means "awesome but a bit cold").
+
+SHOW, DON'T JUST TELL. This server has interactive visual tools. Prefer them over
+plain text whenever the user asks about conditions, comparisons, trends, forecasts,
+maps or the shop:
+- how is the Aare / overview -> conditions_dashboard
+- water temperature -> temperature_card; flow -> flow_card
+- "is it safe to swim?" -> safety_briefing
+- weather -> weather_card; sun -> sun_card
+- next hours -> forecast_view; today so far -> intraday_view
+- past days or weeks -> historical_chart
+- compare cities -> compare_cities_table; rank or find a city -> city_finder_view
+- where are the stations / map -> aare_map
+- merchandise -> shop_catalog_view, then product_view, then shop_cart_view
+
+Pass lang as de, en, fr or it to match the user's language (the default is German).
+With a visual tool, reply in one or two sentences and do not repeat the numbers the
+graphic already shows. Always state the danger level and any warning in text as well,
+so safety information never depends on the graphic rendering.
+If a visual tool fails or the client cannot show it, use the text tools instead
+(get_current_temperature, get_current_conditions, get_flow_danger_level,
+compare_cities, get_forecasts, get_historical_data).
+Only call complete_checkout after the user has confirmed the items and the
+delivery address.
 """,
 )
 

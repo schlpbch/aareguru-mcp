@@ -251,3 +251,63 @@ async def test_cart_address_lines_are_stacked_in_a_column() -> None:
     kinds = [n.get("type") for n in _descendants(cards[0])]
     assert "Column" in kinds
     assert "Hans Muster" in json.dumps(cards[0])
+
+
+# ---------------------------------------------------------------------------
+# Safety briefing contrast
+# ---------------------------------------------------------------------------
+
+
+def _hex_contrast(foreground: str, background: str = "#ffffff") -> float:
+    def luminance(color: str) -> float:
+        channels = [int(color.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+        lin = [
+            c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+            for c in channels
+        ]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    lighter, darker = sorted(
+        (luminance(foreground), luminance(background)), reverse=True
+    )
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+async def _safety(level: int | None, flow: float) -> str:
+    data = {"aare": {"location": "Bern", "flow": flow, "flow_gefahrenstufe": level}}
+    app = await _render(lambda: safety_briefing("Bern", "en"), data)
+    return json.dumps(app.to_json(), ensure_ascii=False)
+
+
+async def test_safety_inactive_levels_are_not_faded_with_opacity() -> None:
+    rendered = await _safety(2, 142)
+    assert "opacity-40" not in rendered
+    assert "opacity-" not in rendered
+
+
+async def test_safety_current_level_is_tinted() -> None:
+    rendered = await _safety(3, 250)
+    assert "bg-[#b45309]/10" in rendered  # level 3 accent as a light tint
+
+
+async def test_safety_small_text_meets_wcag_aa_in_light_mode() -> None:
+    from aareguru_mcp.apps._constants import _AG_TXT_PRIMARY
+
+    # 10px guidance text is rendered at 80% (descriptions) / 70% (heading)
+    for alpha in (0.8, 0.7):
+        channels = [int(_AG_TXT_PRIMARY.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4)]
+        blended = "#" + "".join(
+            f"{round(c * alpha + 255 * (1 - alpha)):02x}" for c in channels
+        )
+        assert _hex_contrast(blended) >= 4.5, alpha
+    rendered = await _safety(2, 142)
+    assert "/80" in rendered and "/70" in rendered
+    assert "/60" not in rendered and "/50" not in rendered
+
+
+async def test_safety_level_one_text_uses_accessible_teal() -> None:
+    rendered = await _safety(1, 50)
+    assert "text-[#007d76]" in rendered
+    assert "text-[#00b2aa]" not in rendered  # the pale accent is border-only
+    assert _hex_contrast("#007d76") >= 4.5
+    assert "border-l-[#00b2aa]" in rendered

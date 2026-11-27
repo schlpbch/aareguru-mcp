@@ -30,6 +30,14 @@ logger = structlog.get_logger(__name__)
 
 safety_app = FastMCPApp("safety")
 
+# The level-1 accent (#00b2aa) works for borders but is only ~2.5:1 as text on
+# white; use the AA-compliant teal from _SAFETY_LEVELS for text instead.
+_TEXT_COLOR_LIGHT = {1: "#007d76"}
+
+
+def _text_color(level: int, accent: str) -> str:
+    return _TEXT_COLOR_LIGHT.get(level, accent)
+
 
 @safety_app.tool()
 async def refresh_safety(city: str) -> dict[str, Any]:
@@ -66,6 +74,7 @@ async def safety_briefing(city: str = "Bern", lang: str = "de") -> PrefabApp:
     _, _de_label, level_color, level_color_dk, _de_guidance, _de_description = (
         _BAFU_LEVELS[level - 1]
     )
+    level_text = _text_color(level, level_color)
     level_label = t(f"bafu_{level}_label", lang)
     guidance = t(f"bafu_{level}_guidance", lang)
     description = t(f"bafu_{level}_desc", lang)
@@ -85,13 +94,13 @@ async def safety_briefing(city: str = "Bern", lang: str = "de") -> PrefabApp:
                 with Row(css_class="items-center gap-1"):
                     Text(
                         str(level),
-                        css_class=f"text-3xl font-black w-8 text-center flex-shrink-0 pink"
-                        f" text-[{level_color}] dark:text-[{level_color_dk}]",
+                        css_class=f"text-3xl font-black w-8 text-center flex-shrink-0"
+                        f" text-[{level_text}] dark:text-[{level_color_dk}]",
                     )
                     with Column(css_class="flex-1"):
                         Text(
                             level_label,
-                            css_class=f"text-sm font-black text-[{level_color}] dark:text-[{level_color_dk}]",
+                            css_class=f"text-sm font-black text-[{level_text}] dark:text-[{level_color_dk}]",
                         )
                         Text(
                             guidance,
@@ -99,7 +108,7 @@ async def safety_briefing(city: str = "Bern", lang: str = "de") -> PrefabApp:
                         )
                         Muted(
                             description,
-                            css_class=f"text-[10px] text-[{_AG_TXT_PRIMARY}]/60 dark:text-[{_DK.TXT_PRIMARY}]/60",
+                            css_class=f"text-[10px] text-[{_AG_TXT_PRIMARY}]/80 dark:text-[{_DK.TXT_PRIMARY}]/90",
                         )
         """ FIXME
                      with Column(css_class="items-end flex-shrink-0 gap-0.5 pink"):
@@ -135,24 +144,29 @@ async def safety_briefing(city: str = "Bern", lang: str = "de") -> PrefabApp:
         Text(
             t("section_bafu_levels", lang),
             css_class=f"text-[10px] uppercase tracking-[0.2em]"
-            f" text-[{_AG_TXT_PRIMARY}]/50 dark:text-[{_DK.TXT_PRIMARY}]/50 text-center",
+            f" text-[{_AG_TXT_PRIMARY}]/70 dark:text-[{_DK.TXT_PRIMARY}]/85 text-center",
         )
         with Column(gap=0):
             for lvl, _lbl, color, color_dk, _swim_guidance, _desc in _BAFU_LEVELS:
                 is_current = lvl == level
+                lvl_text = _text_color(lvl, color)
                 lvl_label = t(f"bafu_{lvl}_label", lang)
                 lvl_guidance = t(f"bafu_{lvl}_guidance", lang)
                 with Card(
                     css_class=(
                         f"{_AG_RADIUS} border-l-[3px] border-l-[{color}] dark:border-l-[{color_dk}]"
-                        + (" shadow-sm" if is_current else " opacity-40")
+                        + (
+                            f" shadow-sm bg-[{color}]/10 dark:bg-[{color_dk}]/15"
+                            if is_current
+                            else ""
+                        )
                     )
                 ):
                     with CardContent(css_class="py-1.5 px-2"):
                         with Row(css_class="items-center gap-2"):
                             Text(
                                 str(lvl),
-                                css_class=f"text-sm font-black text-[{color}] dark:text-[{color_dk}]"
+                                css_class=f"text-sm font-black text-[{lvl_text}] dark:text-[{color_dk}]"
                                 " w-4 text-center flex-shrink-0",
                             )
                             Text(
@@ -163,7 +177,7 @@ async def safety_briefing(city: str = "Bern", lang: str = "de") -> PrefabApp:
                                     else ""
                                 ),
                                 css_class=(
-                                    f"text-xs font-bold text-[{color}] dark:text-[{color_dk}]"
+                                    f"text-xs font-bold text-[{lvl_text}] dark:text-[{color_dk}]"
                                     if is_current
                                     else f"text-xs font-semibold"
                                     f" text-[{_AG_TXT_PRIMARY}] dark:text-[{_DK.TXT_PRIMARY}]"
@@ -171,7 +185,7 @@ async def safety_briefing(city: str = "Bern", lang: str = "de") -> PrefabApp:
                             )
                             Muted(
                                 lvl_guidance,
-                                css_class=f"text-[10px] text-[{_AG_TXT_PRIMARY}]/60 dark:text-[{_DK.TXT_PRIMARY}]/60 ml-auto text-right",
+                                css_class=f"text-[10px] text-[{_AG_TXT_PRIMARY}]/80 dark:text-[{_DK.TXT_PRIMARY}]/90 ml-auto text-right",
                             )
 
     return PrefabApp(

@@ -465,3 +465,68 @@ def test_running_server_module_as_script_starts_stdio() -> None:
     with patch("fastmcp.FastMCP.run") as mock_run:
         runpy.run_module("aareguru_mcp.server", run_name="__main__")
     mock_run.assert_called_once_with()
+
+
+# ---------------------------------------------------------------------------
+# Server instructions steer Claude toward the visual tools
+# ---------------------------------------------------------------------------
+
+_UI_TOOLS = [
+    "conditions_dashboard",
+    "temperature_card",
+    "flow_card",
+    "safety_briefing",
+    "weather_card",
+    "sun_card",
+    "forecast_view",
+    "intraday_view",
+    "historical_chart",
+    "compare_cities_table",
+    "city_finder_view",
+    "aare_map",
+    "shop_catalog_view",
+    "product_view",
+    "shop_cart_view",
+]
+
+
+class TestServerInstructions:
+    async def _registered_tools(self) -> set[str]:
+        async with Client(server.mcp) as client:
+            return {tool.name for tool in await client.list_tools()}
+
+    def test_keeps_the_original_guidance(self) -> None:
+        text = server.mcp.instructions or ""
+        assert "Aare river" in text
+        assert "220 m³/s" in text and "300 m³/s" in text
+        assert "geil aber chli chalt" in text
+
+    async def test_every_ui_tool_is_registered_and_named_in_instructions(self) -> None:
+        text = server.mcp.instructions or ""
+        registered = await self._registered_tools()
+        for name in _UI_TOOLS:
+            assert name in registered, f"{name} is not a registered tool"
+            assert name in text, f"{name} is missing from the instructions"
+
+    async def test_instructions_reference_only_real_tools(self) -> None:
+        import re
+
+        text = server.mcp.instructions or ""
+        mentioned = set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", text))
+        assert mentioned, "expected tool names in the instructions"
+        unknown = mentioned - await self._registered_tools()
+        assert not unknown, f"instructions name unknown tools: {sorted(unknown)}"
+
+    def test_explains_language_parameter(self) -> None:
+        text = server.mcp.instructions or ""
+        assert "lang" in text
+        assert "de, en, fr or it" in text
+
+    def test_keeps_safety_in_text_and_gates_checkout(self) -> None:
+        text = server.mcp.instructions or ""
+        assert "danger level" in text and "in text" in text
+        assert "complete_checkout" in text and "confirmed" in text
+
+    def test_stays_compact(self) -> None:
+        # Sent with every conversation: keep it short.
+        assert len(server.mcp.instructions or "") < 3000

@@ -149,6 +149,44 @@ class TestWarmerSuggestion:
         ):
             assert await helpers.get_warmer_suggestion("Bern", 12.0) is None
 
+    @staticmethod
+    def _client_with_cities(cities: list[Any]) -> AsyncMock:
+        client = AsyncMock()
+        client.get_cities = AsyncMock(return_value=cities)
+        client.__aenter__ = AsyncMock(return_value=client)
+        client.__aexit__ = AsyncMock(return_value=None)
+        return client
+
+    async def test_suggests_noticeably_warmer_city(self) -> None:
+        cities = [
+            SimpleNamespace(city="bern", name="Bern", aare=12.0),
+            SimpleNamespace(city="thun", name="Thun", aare=14.5),
+            SimpleNamespace(city="brienz", name="Brienz", aare=16.2),
+            SimpleNamespace(city="olten", name="Olten", aare=None),
+        ]
+        client = self._client_with_cities(cities)
+        with patch("aareguru_mcp.helpers.AareguruClient", return_value=client):
+            tip = await helpers.get_warmer_suggestion("bern", 12.0)
+        assert tip == "💡 Tip: Brienz is warmer right now (16.2°C)"
+
+    async def test_no_tip_when_difference_is_one_degree_or_less(self) -> None:
+        cities = [
+            SimpleNamespace(city="bern", name="Bern", aare=12.0),
+            SimpleNamespace(city="thun", name="Thun", aare=13.0),
+        ]
+        client = self._client_with_cities(cities)
+        with patch("aareguru_mcp.helpers.AareguruClient", return_value=client):
+            assert await helpers.get_warmer_suggestion("bern", 12.0) is None
+
+    async def test_no_tip_when_no_other_city_has_a_reading(self) -> None:
+        cities = [
+            SimpleNamespace(city="bern", name="Bern", aare=12.0),
+            SimpleNamespace(city="thun", name="Thun", aare=None),
+        ]
+        client = self._client_with_cities(cities)
+        with patch("aareguru_mcp.helpers.AareguruClient", return_value=client):
+            assert await helpers.get_warmer_suggestion("bern", 12.0) is None
+
     async def test_warm_enough_skips_lookup(self) -> None:
         with patch("aareguru_mcp.helpers.AareguruClient") as MockClient:
             assert await helpers.get_warmer_suggestion("Bern", 19.0) is None

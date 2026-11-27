@@ -11,7 +11,7 @@ MCP tools (incl. 6 shop/UCP checkout tools), 8 MCP resources, 3 MCP prompts,
 and 11 interactive FastMCPApps for querying water temperature, flow rates,
 weather conditions, safety assessments, and merchandise browsing/checkout.
 
-**Status**: Production ready with 727 tests passing (100% coverage, 0 skipped)
+**Status**: Production ready with 740 tests passing (100% coverage, 0 skipped)
 complete **Stack**: FastMCP 4.x, HTTP/SSE transport, Python 3.13, async/await
 **Features**: Service layer pattern, 11 FastMCPApps (incl. OpenStreetMap and
 shop catalog/cart/checkout), UCP checkout over WooCommerce, MCP elicitation,
@@ -390,6 +390,12 @@ question patterns):
 
 - All city parameters: `"Use list_cities to discover available locations"`
 
+**6. Visual Tool Routing**: The server `instructions` in `server.py` map user
+intent to the interactive UI tools (e.g. "is it safe?" → `safety_briefing`) and
+tell Claude to pass `lang`. Update them whenever a UI tool is added or renamed —
+`tests/test_server_wrappers.py::TestServerInstructions` fails if the instructions
+name a tool that no longer exists.
+
 This annotation strategy ensures Claude selects the correct tool 95%+ of the
 time across all question categories.
 
@@ -397,7 +403,7 @@ time across all question categories.
 
 Tests use pytest with async support (`pytest-asyncio`):
 
-- **727 passing tests, 0 skipped** (100% coverage)
+- **740 passing tests, 0 skipped** (100% coverage)
 - **Organization**:
   - `test_unit_*.py`: Models, config, client, helpers
   - `test_tools_*.py`: Tool functionality (basic & advanced)
