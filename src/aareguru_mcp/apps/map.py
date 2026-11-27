@@ -27,6 +27,7 @@ from ._constants import (
     _FONT_INJECTION_ON_MOUNT,
     _SAFETY_LEVELS,
 )
+from ._csp import MAP_DOMAINS, ui_with_domains
 from ._i18n import FLOW_LABEL_KEY, t
 
 logger = structlog.get_logger(__name__)
@@ -307,7 +308,7 @@ async def refresh_map(city: str | None = None) -> dict[str, Any]:
     return {"cities": cities, "compare": compare, "focus": city}
 
 
-@map_app.ui()
+@ui_with_domains(map_app, MAP_DOMAINS)
 async def aare_map(city: str | None = None, lang: str = "de") -> PrefabApp:
     """Show an interactive OpenStreetMap with all Aare monitoring stations.
 

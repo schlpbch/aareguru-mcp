@@ -31,8 +31,8 @@ from ._constants import (
     _FONT_CSS,
     _FONT_INJECTION_ON_MOUNT,
 )
+from ._csp import SHOP_DOMAINS, ui_with_domains
 from ._i18n import t
-from ._shop_ui import shop_ui
 
 logger = structlog.get_logger(__name__)
 
@@ -48,7 +48,7 @@ async def refresh_product(product_id: int) -> dict[str, Any]:
     return await service.get_product(product_id)
 
 
-@shop_ui(shop_product_app)
+@ui_with_domains(shop_product_app, SHOP_DOMAINS)
 async def product_view(product_id: int = 0, lang: str = "de") -> PrefabApp:
     """Show a product detail page for a konsum.aare.guru merchandise item.
 

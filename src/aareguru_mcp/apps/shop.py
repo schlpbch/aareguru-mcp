@@ -27,8 +27,8 @@ from ._constants import (
     _FONT_CSS,
     _FONT_INJECTION_ON_MOUNT,
 )
+from ._csp import SHOP_DOMAINS, ui_with_domains
 from ._i18n import t
-from ._shop_ui import shop_ui
 
 logger = structlog.get_logger(__name__)
 
@@ -44,7 +44,7 @@ async def refresh_shop_cart(session_id: str) -> dict[str, Any]:
     return await service.get_session(session_id)
 
 
-@shop_ui(shop_app)
+@ui_with_domains(shop_app, SHOP_DOMAINS)
 async def shop_cart_view(session_id: str = "", lang: str = "de") -> PrefabApp:
     """Show cart contents, billing details, and order status for a checkout session.
 
