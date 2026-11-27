@@ -119,6 +119,6 @@ async def temperature_card(city: str = "Bern", lang: str = "de") -> PrefabApp:
     return PrefabApp(
         view=view,
         state={"city": city, "aare": aare},
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

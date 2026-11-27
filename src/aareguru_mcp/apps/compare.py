@@ -178,6 +178,6 @@ async def compare_cities_table(
     return PrefabApp(
         view=view,
         state={"rows": city_rows, "safe_count": safe_count, "total": total},
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

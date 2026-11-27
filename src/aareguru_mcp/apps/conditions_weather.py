@@ -79,7 +79,7 @@ def render_weather_section(
                         css_class=f"text-sm font-semibold text-[{_AG_TXT_PRIMARY}] dark:text-[{_DK.TXT_PRIMARY}]",
                     )
 
-            with Grid(columns=3, gap=0):
+            with Grid(columns=2, gap=0):
                 # Air temp + min/max
                 with Card(
                     css_class=f"{_AG_RADIUS} bg-[{_AG_BG_WETTER}]/60 dark:bg-[{_DK.BG_WETTER}]/80"
@@ -121,24 +121,26 @@ def render_weather_section(
                                 css_class=f"text-[10px] text-[{_AG_TXT_PRIMARY}]/50 dark:text-[{_DK.TXT_PRIMARY}]/50",
                             )
 
-                with Row(css_class="gap-0 overflow-x-auto"):
-                    for entry in forecast_list[:6]:
-                        entry_sy: int | None = entry.get("symt")
-                        entry_tt: float | None = entry.get("tx") or entry.get("tn")
-                        time_label = entry.get("dayshort") or "—"
-                        with Card(
-                            css_class=f"{_AG_RADIUS} bg-[{_AG_BG_WETTER}]/60 dark:bg-[{_DK.BG_WETTER}]/50 min-w-[52px] flex-shrink-0"
-                        ):
-                            with CardContent(css_class="p-1.5 text-center"):
-                                Muted(
-                                    time_label,
-                                    css_class=f"text-[10px] text-[{_AG_TXT_PRIMARY}]/50 dark:text-[{_DK.TXT_PRIMARY}]/50",
-                                )
-                                _sy_to_icon(entry_sy, css_class="w-5 h-5 my-0.5")
-                                Text(
-                                    _fmt_temp(entry_tt),
-                                    css_class=f"text-xs font-bold text-[{_AG_AIR_TEMP}] dark:text-[{_DK.AIR_TEMP}] tabular-nums",
-                                )
+            with Row(css_class="gap-0 overflow-x-auto mt-2"):
+                for entry in forecast_list[:6]:
+                    entry_sy: int | None = entry.get("symt")
+                    entry_tt: float | None = entry.get("tx") or entry.get("tn")
+                    time_label = entry.get("dayshort") or "—"
+                    with Card(
+                        css_class=f"{_AG_RADIUS} bg-[{_AG_BG_WETTER}]/60 dark:bg-[{_DK.BG_WETTER}]/50 min-w-[52px] flex-1"
+                    ):
+                        with CardContent(css_class="p-1.5 text-center"):
+                            Muted(
+                                time_label,
+                                css_class=f"text-[10px] text-[{_AG_TXT_PRIMARY}]/50 dark:text-[{_DK.TXT_PRIMARY}]/50",
+                            )
+                            _sy_to_icon(
+                                entry_sy, css_class="w-5 h-5 my-0.5 mx-auto block"
+                            )
+                            Text(
+                                _fmt_temp(entry_tt),
+                                css_class=f"text-xs font-bold text-[{_AG_AIR_TEMP}] dark:text-[{_DK.AIR_TEMP}] tabular-nums",
+                            )
 
 
 @weather_app.ui()
@@ -171,6 +173,6 @@ async def weather_card(city: str = "Bern", lang: str = "de") -> PrefabApp:
     return PrefabApp(
         view=view,
         state={"city": city, "weather": data.get("weather")},
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

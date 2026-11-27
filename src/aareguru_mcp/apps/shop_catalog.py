@@ -88,7 +88,7 @@ async def shop_catalog_view(search: str = "", lang: str = "de") -> PrefabApp:
             "search": search,
             "count": len(products),
         },
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )
 
@@ -142,5 +142,8 @@ def _render_product_card(product: dict[str, Any], lang: str) -> None:
                     t("label_view_online", lang),
                     href=permalink,
                     target="_blank",
-                    css_class="text-[10px] mt-auto pt-1",
+                    css_class=(
+                        "text-[10px] mt-auto pt-1"
+                        f" text-[{_AG_TXT_PRIMARY}] dark:text-[{_DK.TXT_PRIMARY}]"
+                    ),
                 )

@@ -89,6 +89,6 @@ async def conditions_dashboard(city: str = "Bern", lang: str = "de") -> PrefabAp
     return PrefabApp(
         view=view,
         state={"city": city, "aare": aare, "safety": safety_label},
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

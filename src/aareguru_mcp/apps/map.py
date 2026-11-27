@@ -148,6 +148,7 @@ def _build_map_html(
   #sat-toggle:hover{{background:rgba(255,255,255,1);}}
   #sat-toggle.active{{background:#0f405f;color:#2be6ff;}}
   @media(prefers-color-scheme:dark){{
+    .ag-base-tiles{{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9);}}
     #sat-toggle{{background:rgba(28,49,56,0.92);color:#88bee0;}}
     #sat-toggle:hover{{background:rgba(28,49,56,1);}}
     #sat-toggle.active{{background:#88bee0;color:#1c3138;}}
@@ -178,7 +179,6 @@ def _build_map_html(
 
   function initMap(){{
     var L=window.L;
-    var darkMode=window.matchMedia('(prefers-color-scheme:dark)').matches;
 
     // Restore last view + satellite preference from localStorage
     var saved=null;
@@ -198,16 +198,17 @@ def _build_map_html(
       attributionControl:true
     }});
 
-    // Tile layer definitions
-    var baseUrl=darkMode
-      ?'https://{{s}}.basemaps.cartocdn.com/dark_all/{{z}}/{{x}}/{{y}}{{r}}.png'
-      :'https://{{s}}.basemaps.cartocdn.com/light_all/{{z}}/{{x}}/{{y}}{{r}}.png';
-
-    var baseLayer=L.tileLayer(baseUrl,{{
-      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-      subdomains:'abcd',
-      maxZoom:19
-    }});
+    // Base map: swisstopo greyscale national map — free, no API key (the
+    // former CARTO endpoint now serves "API KEY REQUIRED" watermark tiles).
+    // In dark mode the light tiles are inverted via CSS (.ag-base-tiles).
+    var baseLayer=L.tileLayer(
+      'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{{z}}/{{x}}/{{y}}.jpeg',
+      {{
+        attribution:'&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a>',
+        maxZoom:18,
+        className:'ag-base-tiles'
+      }}
+    );
 
     // ESRI World Imagery — free, no API key
     var satLayer=L.tileLayer(
@@ -437,7 +438,7 @@ async def aare_map(city: str | None = None, lang: str = "de") -> PrefabApp:
     return PrefabApp(
         view=view,
         state={"city": city, "total": len(cities_geo), "safe_count": safe_count},
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )
 

@@ -118,9 +118,20 @@ class TestBuildMapHtml:
         html = _build_map_html(self._sample_cities(), None)
         assert "arcgisonline.com" in html
 
-    def test_carto_base_tiles(self):
+    def test_swisstopo_base_tiles(self):
         html = _build_map_html(self._sample_cities(), None)
-        assert "cartocdn.com" in html
+        assert "wmts.geo.admin.ch" in html
+        assert "swisstopo" in html
+
+    def test_base_tiles_do_not_use_key_gated_carto(self):
+        # CARTO's free endpoint now serves "API KEY REQUIRED" watermark tiles.
+        html = _build_map_html(self._sample_cities(), None)
+        assert "cartocdn.com" not in html
+
+    def test_dark_mode_inverts_only_base_tiles(self):
+        html = _build_map_html(self._sample_cities(), None)
+        assert "className:'ag-base-tiles'" in html
+        assert ".ag-base-tiles{filter:invert(1)" in html
 
     def test_localstorage_keys(self):
         html = _build_map_html(self._sample_cities(), None)

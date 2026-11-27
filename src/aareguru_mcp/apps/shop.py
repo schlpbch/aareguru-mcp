@@ -238,7 +238,7 @@ async def shop_cart_view(session_id: str = "", lang: str = "de") -> PrefabApp:
             "total_chf": session.get("total_chf"),
             "order_id": session.get("order_id"),
         },
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )
 
@@ -255,37 +255,38 @@ def _render_billing_card(
         f" dark:border-l-[{border_color_dk}]"
     ):
         with CardContent(css_class="p-3"):
-            Text(
-                t("section_delivery_address", lang),
-                css_class=(
-                    f"text-xs font-black uppercase tracking-[0.15em]"
-                    f" text-[{_AG_TXT_PRIMARY}] dark:text-[{_DK.TXT_PRIMARY}]"
-                ),
-            )
-            first = billing.get("first_name", "")
-            last = billing.get("last_name", "")
-            if first or last:
+            with Column(gap=1):
                 Text(
-                    f"{first} {last}".strip(),
+                    t("section_delivery_address", lang),
                     css_class=(
-                        f"text-sm font-semibold text-[{_AG_TXT_PRIMARY}]"
-                        f" dark:text-[{_DK.TXT_PRIMARY}] mt-1"
+                        f"text-xs font-black uppercase tracking-[0.15em]"
+                        f" text-[{_AG_TXT_PRIMARY}] dark:text-[{_DK.TXT_PRIMARY}]"
                     ),
                 )
-            if billing.get("email"):
-                Muted(billing["email"], css_class="text-xs")
-            addr = billing.get("address_1", "")
-            postcode = billing.get("postcode", "")
-            city = billing.get("city", "")
-            country = billing.get("country", "")
-            if addr:
-                Muted(
-                    f"{addr}, {postcode} {city}, {country}".strip(", "),
-                    css_class="text-xs",
-                )
-            if not confirmed:
-                Separator(css_class="my-2")
-                Muted(
-                    t("label_ready_hint", lang),
-                    css_class="text-xs",
-                )
+                first = billing.get("first_name", "")
+                last = billing.get("last_name", "")
+                if first or last:
+                    Text(
+                        f"{first} {last}".strip(),
+                        css_class=(
+                            f"text-sm font-semibold text-[{_AG_TXT_PRIMARY}]"
+                            f" dark:text-[{_DK.TXT_PRIMARY}] mt-1"
+                        ),
+                    )
+                if billing.get("email"):
+                    Muted(billing["email"], css_class="text-xs")
+                addr = billing.get("address_1", "")
+                postcode = billing.get("postcode", "")
+                city = billing.get("city", "")
+                country = billing.get("country", "")
+                if addr:
+                    Muted(
+                        f"{addr}, {postcode} {city}, {country}".strip(", "),
+                        css_class="text-xs",
+                    )
+                if not confirmed:
+                    Separator(css_class="my-2")
+                    Muted(
+                        t("label_ready_hint", lang),
+                        css_class="text-xs",
+                    )

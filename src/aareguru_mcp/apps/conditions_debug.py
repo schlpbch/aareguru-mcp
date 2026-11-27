@@ -87,6 +87,6 @@ async def conditions_debug_all(city: str = "Bern") -> PrefabApp:
     return PrefabApp(
         view=view,
         state={"city": city, "all_data": data},
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

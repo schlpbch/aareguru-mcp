@@ -195,6 +195,6 @@ async def city_finder_view(sort_by: str = "temperature", lang: str = "de") -> Pr
     return PrefabApp(
         view=view,
         state={"sort_by": sort_by, "total": total, "safe_count": safe_count},
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

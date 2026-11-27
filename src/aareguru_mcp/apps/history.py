@@ -16,7 +16,7 @@ from prefab_ui.components import (
     Row,
     Text,
 )
-from prefab_ui.components.charts import AreaChart, ChartSeries
+from prefab_ui.components.charts import AreaChart, ChartSeries, LineChart
 
 from ._constants import (
     _AG_BG_WASSER,
@@ -28,6 +28,7 @@ from ._constants import (
     _FONT_CSS,
     _FONT_INJECTION_ON_MOUNT,
 )
+from ._helpers import _fmt_axis_time
 from ._i18n import t
 
 logger = structlog.get_logger(__name__)
@@ -85,7 +86,7 @@ async def historical_chart(
         if temp_val is not None and time_val is not None:
             chart_data.append(
                 {
-                    "time": str(time_val),
+                    "time": _fmt_axis_time(time_val),
                     "temperature": round(float(temp_val), 1),
                     "flow": (
                         round(float(flow_val), 0) if flow_val is not None else None
@@ -94,19 +95,14 @@ async def historical_chart(
             )
 
     has_flow = any(p.get("flow") is not None for p in chart_data)
-    series = [
-        ChartSeries(
-            dataKey="temperature",
-            label=t("chart_water_temp", lang),
-            color=_AG_WASSER_TEMP,
-        ),
-    ]
-    if has_flow:
-        series.append(
-            ChartSeries(
-                dataKey="flow", label=t("chart_flow", lang), color=_AG_WASSER_FLOW
-            )
-        )
+    temp_series = ChartSeries(
+        dataKey="temperature",
+        label=t("chart_water_temp", lang),
+        color=_AG_WASSER_TEMP,
+    )
+    flow_series = ChartSeries(
+        dataKey="flow", label=t("chart_flow", lang), color=_AG_WASSER_FLOW
+    )
 
     with Column(gap=0, css_class="p-2 max-w-3xl mx-auto") as view:
 
@@ -127,14 +123,35 @@ async def historical_chart(
                 css_class=f"{_AG_RADIUS} border-t-[4px] border-t-[{_AG_BG_WASSER}] dark:border-t-[{_DK.BG_WASSER}]"
             ):
                 with CardContent(css_class="pt-3 pb-2 px-3"):
-                    AreaChart(
+                    # Temperature (~°C) and flow (~m³/s) differ by orders of
+                    # magnitude, so each gets its own scale instead of sharing
+                    # one axis that flattens the temperature curve.
+                    Muted(
+                        t("chart_water_temp", lang),
+                        css_class=f"text-xs font-semibold text-[{_AG_WASSER_TEMP}] dark:text-[{_DK.WASSER_TEMP}]",
+                    )
+                    LineChart(
                         data=chart_data,
-                        series=series,
+                        series=[temp_series],
                         xAxis="time",
                         curve="smooth",
-                        showLegend=True,
-                        height=220,
+                        showDots=False,
+                        showLegend=False,
+                        height=170,
                     )
+                    if has_flow:
+                        Muted(
+                            t("chart_flow", lang),
+                            css_class=f"text-xs font-semibold text-[{_AG_WASSER_FLOW}] dark:text-[{_DK.WASSER_FLOW}] mt-2",
+                        )
+                        AreaChart(
+                            data=chart_data,
+                            series=[flow_series],
+                            xAxis="time",
+                            curve="smooth",
+                            showLegend=False,
+                            height=130,
+                        )
             Muted(
                 f"{len(chart_data)} {t('label_data_points', lang)}",
                 css_class=f"text-center text-xs text-[{_AG_TXT_PRIMARY}]/50 dark:text-[{_DK.TXT_PRIMARY}]/50 mt-0.5",
@@ -147,6 +164,6 @@ async def historical_chart(
     return PrefabApp(
         view=view,
         state={"city": city, "start": start, "end": end, "points": len(chart_data)},
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

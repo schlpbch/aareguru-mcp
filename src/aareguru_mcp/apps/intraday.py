@@ -17,7 +17,7 @@ from prefab_ui.components import (
     Muted,
     Text,
 )
-from prefab_ui.components.charts import AreaChart, ChartSeries
+from prefab_ui.components.charts import ChartSeries, LineChart
 
 from ._constants import (
     _AG_BG_WASSER,
@@ -132,7 +132,7 @@ async def intraday_view(city: str = "Bern", lang: str = "de") -> PrefabApp:
                 css_class=f"{_AG_RADIUS} border-t-[4px] border-t-[{_AG_BG_WASSER}] dark:border-t-[{_DK.BG_WASSER}]"
             ):
                 with CardContent(css_class="pt-3 pb-2 px-3"):
-                    AreaChart(
+                    LineChart(
                         data=points,
                         series=[
                             ChartSeries(
@@ -143,6 +143,7 @@ async def intraday_view(city: str = "Bern", lang: str = "de") -> PrefabApp:
                         ],
                         xAxis="Zeit",
                         curve="smooth",
+                        showDots=False,
                         showLegend=False,
                         height=160,
                     )
@@ -163,6 +164,6 @@ async def intraday_view(city: str = "Bern", lang: str = "de") -> PrefabApp:
             "delta": delta,
             "points": len(points),
         },
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

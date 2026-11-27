@@ -182,6 +182,6 @@ async def safety_briefing(city: str = "Bern", lang: str = "de") -> PrefabApp:
             "flow": flow,
             "height": height,
         },
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

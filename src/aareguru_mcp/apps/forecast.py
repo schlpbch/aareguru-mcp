@@ -20,7 +20,7 @@ from prefab_ui.components import (
     Separator,
     Text,
 )
-from prefab_ui.components.charts import AreaChart, ChartSeries
+from prefab_ui.components.charts import BarChart, ChartSeries, LineChart
 
 from ._constants import (
     _AG_AIR_TEMP,
@@ -202,24 +202,39 @@ async def forecast_view(city: str = "Bern", lang: str = "de") -> PrefabApp:
                 css_class=f"{_AG_RADIUS} border-t-[4px] border-t-[{_AG_BG_WETTER}] dark:border-t-[{_DK.BG_WETTER}]"
             ):
                 with CardContent(css_class="pt-3 pb-2 px-3"):
-                    AreaChart(
+                    LineChart(
                         data=chart_data,
                         series=[
                             ChartSeries(
                                 dataKey="Lufttemp",
                                 label=t("chart_air_temp_label", lang),
                                 color=_AG_AIR_TEMP,
-                            ),
+                            )
+                        ],
+                        xAxis="Zeit",
+                        curve="smooth",
+                        showDots=False,
+                        showLegend=False,
+                        height=150,
+                    )
+                    # Precipitation (mm) is tiny next to air temperature (°C):
+                    # its own bar chart keeps both readable.
+                    Muted(
+                        t("chart_precipitation_label", lang),
+                        css_class=f"text-xs font-semibold text-[{_AG_WASSER_FLOW}] dark:text-[{_DK.WASSER_FLOW}] mt-2",
+                    )
+                    BarChart(
+                        data=chart_data,
+                        series=[
                             ChartSeries(
                                 dataKey="Niederschlag",
                                 label=t("chart_precipitation_label", lang),
                                 color=_AG_WASSER_FLOW,
-                            ),
+                            )
                         ],
                         xAxis="Zeit",
-                        curve="smooth",
-                        showLegend=True,
-                        height=160,
+                        showLegend=False,
+                        height=90,
                     )
 
         # ── Hourly card strip ────────────────────────────────────────────────
@@ -262,6 +277,6 @@ async def forecast_view(city: str = "Bern", lang: str = "de") -> PrefabApp:
             "trend": trend_arrow,
             "hours": len(normalised),
         },
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

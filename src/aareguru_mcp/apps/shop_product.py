@@ -139,6 +139,7 @@ async def product_view(product_id: int = 0, lang: str = "de") -> PrefabApp:
                                 Badge(
                                     label=t("label_on_sale", lang),
                                     variant="destructive",
+                                    css_class="dark:text-red-300",
                                 )
                             Badge(
                                 label=(
@@ -147,6 +148,7 @@ async def product_view(product_id: int = 0, lang: str = "de") -> PrefabApp:
                                     else t("label_out_of_stock", lang)
                                 ),
                                 variant="success" if in_stock else "secondary",
+                                css_class="dark:text-green-300" if in_stock else None,
                             )
 
             # ── Description ───────────────────────────────────────────────────
@@ -191,6 +193,6 @@ async def product_view(product_id: int = 0, lang: str = "de") -> PrefabApp:
             "price_chf": product.get("price_chf"),
             "in_stock": product.get("stock_status") == "instock",
         },
-        stylesheets=[_FONT_CSS],
+        css=[_FONT_CSS],
         on_mount=_FONT_INJECTION_ON_MOUNT,
     )

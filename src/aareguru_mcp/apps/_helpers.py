@@ -1,5 +1,8 @@
 """Shared helper functions for the aare.guru FastMCP Apps."""
 
+from datetime import datetime
+from typing import Any
+
 from ._constants import _BEAUFORT, _SAFETY_LEVELS, _SY_EMOJI, _WEATHER_ICONS
 from ._i18n import t
 
@@ -16,6 +19,22 @@ def _safety_badge(flow: float | None, lang: str = "de") -> tuple[str, str, str]:
             key = FLOW_LABEL_KEY.get(_de_label, "safety_safe")
             return t(key, lang), variant, color
     return t("safety_very_high", lang), "destructive", "#7f1d1d"
+
+
+def _fmt_axis_time(value: Any, with_date: bool = True) -> str:
+    """Compact chart-axis label from epoch seconds or an ISO-8601 string.
+
+    ``21.11. 05:00`` (or ``05:00`` without the date). Unparseable values are
+    returned as-is so a chart never fails over a label.
+    """
+    try:
+        if isinstance(value, (int, float)) or str(value).isdigit():
+            moment = datetime.fromtimestamp(float(value))
+        else:
+            moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (ValueError, OverflowError, OSError):
+        return str(value)
+    return moment.strftime("%d.%m. %H:%M" if with_date else "%H:%M")
 
 
 def _fmt_temp(temp: float | None) -> str:

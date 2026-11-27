@@ -54,9 +54,28 @@ _BACKGROUND_PATTERN_CSS = (
     "}}"
 )
 
-# Combined CSS for both fonts and background pattern
+# Dark-mode surface variables. The app's own ``dark:`` utility classes follow
+# ``prefers-color-scheme``, but the renderer's default card/table surfaces only
+# switch on a ``.dark`` class — leaving white cards under pale dark-mode text.
+# Aligning the surface variables with the same media query keeps both in step.
+_DARK_SURFACE_CSS = (
+    "@media(prefers-color-scheme:dark){"
+    "html:root{"
+    "--card:#244049 !important;"
+    "--card-foreground:#e3f0f7 !important;"
+    "--popover:#244049 !important;"
+    "--popover-foreground:#e3f0f7 !important;"
+    "--foreground:#e3f0f7 !important;"
+    "--muted:#2c4b55 !important;"
+    "--muted-foreground:#9db9c8 !important;"
+    "--border:rgba(136,190,224,0.22) !important;"
+    "--input:rgba(136,190,224,0.28) !important;"
+    "}}"
+)
+
+# Combined CSS for fonts, background pattern and dark surfaces
 _FONT_CSS = (
-    _BACKGROUND_PATTERN_CSS + "body,*{"
+    _BACKGROUND_PATTERN_CSS + _DARK_SURFACE_CSS + "body,*{"
     "font-family:'PT Sans Narrow',ui-sans-serif,system-ui,sans-serif !important;"
     "}"
 )
@@ -82,7 +101,7 @@ class _DK:
     TXT_PRIMARY = "#88bee0"  # --ag-c-txt-Primary dark
     BG_WASSER = "#0c4257"  # --ag-c-bg-wasser dark
     BG_WETTER = "#2e4239"  # --ag-c-bg-wetter dark
-    BG_SUNNY = "#fde047"  # --ag-c-bg-sunny dark
+    BG_SUNNY = "#4a4216"  # deep amber — the bright #fde047 made pale text unreadable
     WASSER_TEMP = "#47aad7"  # --ag-c-wasserTemp dark
     WASSER_FLOW = "#62ddd3"  # --ag-c-wasserFlow dark
     AIR_TEMP = "#46b5e9"  # --ag-c-airTemp dark
