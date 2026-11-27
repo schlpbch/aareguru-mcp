@@ -27,6 +27,7 @@ from ._constants import (
     _FONT_INJECTION_ON_MOUNT,
 )
 from ._i18n import t
+from ._shop_ui import shop_ui
 
 logger = structlog.get_logger(__name__)
 
@@ -42,7 +43,7 @@ async def refresh_shop_catalog(search: str | None = None) -> dict[str, Any]:
     return await service.list_products(search)
 
 
-@shop_catalog_app.ui()
+@shop_ui(shop_catalog_app)
 async def shop_catalog_view(search: str = "", lang: str = "de") -> PrefabApp:
     """Show the full konsum.aare.guru merchandise catalog as a browsable grid.
 
