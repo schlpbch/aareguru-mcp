@@ -1,8 +1,8 @@
 # Aareguru MCP Server
 
 [![FastMCP Cloud](https://img.shields.io/badge/FastMCP%20Cloud-deployed-success?logo=cloud)](https://aareguru.fastmcp.app/health/)
-[![Tests](https://img.shields.io/badge/tests-505%20passing-brightgreen)](tests/)
-[![Coverage](https://img.shields.io/badge/coverage-85%25-green)](tests/)
+[![Tests](https://img.shields.io/badge/tests-697%20passing-brightgreen)](tests/)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](tests/)
 [![Python](https://img.shields.io/badge/python-3.13-blue)](pyproject.toml)
 [![FastMCP](https://img.shields.io/badge/FastMCP-4.x-purple)](https://github.com/jlowin/fastmcp)
 [![Version](https://img.shields.io/badge/version-4.9.0-blue)](CHANGELOG.md)
@@ -61,7 +61,7 @@ Alternatively, add the [aareguru-mcp.mcpb](aareguru-mcp.mcpb) file via
 | **Metrics**          | Prometheus endpoint for monitoring and observability                       |
 | **Swiss German**     | Authentic temperature descriptions ("geil aber chli chalt")                |
 | **BAFU Safety**      | Official flow danger levels and thresholds                                 |
-| **505 Tests**        | 85% coverage, comprehensive test suite (0 skipped)                         |
+| **697 Tests**        | 100% coverage, comprehensive test suite (0 skipped)                        |
 | **Async-First**      | Context managers, parallel API fetching with asyncio.gather()              |
 
 ## 🛠️ Tools
@@ -245,7 +245,7 @@ HTTP endpoints are protected with rate limiting:
 ## 🧪 Development
 
 ```bash
-uv run pytest                    # Run tests (505 tests, all passing)
+uv run pytest                    # Run tests (697 tests, all passing)
 uv run pytest --cov=aareguru_mcp # With coverage (85%)
 uv run ruff check src/ tests/    # Lint (all passing)
 uv run mypy src/                 # Type check (0 errors)
@@ -297,7 +297,7 @@ aareguru-mcp/
 │   ├── client.py      # Async HTTP client with caching
 │   ├── models.py      # Pydantic models
 │   └── helpers.py     # Shared utilities
-├── tests/             # 505 tests, 85% coverage (0 skipped)
+├── tests/             # 697 tests, 100% coverage (0 skipped)
 ├── docs/              # API docs, testing, implementation notes
 ├── ARCHITECTURE.md
 ├── CLAUDE.md
