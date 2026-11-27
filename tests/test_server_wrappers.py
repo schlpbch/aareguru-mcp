@@ -456,3 +456,12 @@ class TestEntryPoints:
 
     def test_app_alias_is_mcp(self) -> None:
         assert server.app is server.mcp
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules:RuntimeWarning")
+def test_running_server_module_as_script_starts_stdio() -> None:
+    import runpy
+
+    with patch("fastmcp.FastMCP.run") as mock_run:
+        runpy.run_module("aareguru_mcp.server", run_name="__main__")
+    mock_run.assert_called_once_with()

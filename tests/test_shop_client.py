@@ -109,6 +109,20 @@ class TestEnsureNonce:
         await asyncio.gather(*(client._ensure_nonce() for _ in range(5)))
         assert len(seen) == 1
 
+    async def test_session_set_up_by_another_task_while_waiting_for_lock(self) -> None:
+        import asyncio
+
+        client, seen = _client(
+            lambda r: httpx.Response(200, json={}, headers=_session_headers())
+        )
+        await client._init_lock.acquire()
+        task = asyncio.create_task(client._ensure_nonce())
+        await asyncio.sleep(0)  # task is now blocked waiting for the lock
+        client._nonce, client._cart_token = "n", "t"
+        client._init_lock.release()
+        await task
+        assert seen == []
+
     async def test_refetches_when_cart_token_missing(self) -> None:
         client, seen = _client(
             lambda r: httpx.Response(200, json={}, headers=_session_headers())

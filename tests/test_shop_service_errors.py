@@ -142,3 +142,11 @@ class TestCheckoutLifecycle:
         result = await service.create_checkout_session([])
         assert "at least one product" in result["error"]
         client.clear_cart.assert_not_called()
+
+    async def test_get_session_returns_current_state(self) -> None:
+        service, _ = _service()
+        sid = await self._session_id(service)
+        state = await service.get_session(sid)
+        assert state["session_id"] == sid
+        assert state["status"] == "incomplete"
+        assert state["total_chf"] == 25.0
